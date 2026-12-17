@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Honey's Scrapbook for Shilu 💌</title>
+
+  <!-- Google Fonts: Fraunces, Patrick Hand, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- External Libraries via CDN ONLY: GSAP + canvas-confetti -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --cream: #FFF6E5;
+      --butter: #FFE8A3;
+      --peach: #FFB88C;
+      --tomato: #E8483B;
+      --pink: #FFC9D6;
+      --sky: #9AD0F5;
+      --ink: #2B1B17;
+      --ink-soft: rgba(43, 27, 23, 0.68);
+      --desk: #EADAC0;
+      --desk-dark: #D9C3A3;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-hand: 'Patrick Hand', cursive, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --shadow-card: 0 8px 20px rgba(43, 27, 23, 0.12), 0 2px 5px rgba(43, 27, 23, 0.08);
+      --shadow-sticker: 0 5px 12px rgba(43, 27, 23, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--desk);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 246, 229, 0.65), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(255, 184, 140, 0.3), transparent 55%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(43, 27, 23, 0.025) 0px,
+          rgba(43, 27, 23, 0.025) 2px,
+          transparent 2px,
+          transparent 48px
+        );
+      color: var(--ink);
+      font-family: var(--font-hand);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Centered phone-style frame on desktop; full-bleed on mobile */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 410px;
+      max-height: 844px;
+      background: var(--cream);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      perspective: 1400px;
+      box-shadow:
+        0 24px 60px rgba(43, 27, 23, 0.25),
+        0 0 0 1px rgba(43, 27, 23, 0.08);
+    }
+
+    @media (min-width: 480px) {
+      .phone-frame {
+        height: min(94vh, 820px);
+        width: min(92vw, 396px);
+        border-radius: 32px;
+        border: 8px solid #FFFDF9;
+        box-shadow:
+          0 28px 70px rgba(43, 27, 23, 0.28),
+          0 0 0 2px rgba(43, 27, 23, 0.1);
+      }
+    }
+
+    /* Subtle paper grain overlay */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.32;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+    }
+
+    /* Persistent Top Chrome */
+    .topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 8px;
+      pointer-events: none;
+    }
+
+    .topbar > * {
+      pointer-events: auto;
+    }
+
+    .page-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 246, 229, 0.92);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1.5px solid var(--ink);
+      background: #FFFDF9;
+      color: var(--ink);
+      border-radius: 999px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .icon-btn.is-muted {
+      background: var(--pink);
+    }
+
+    .icon-btn.next-arrow {
+      background: var(--butter);
+      padding: 0 10px;
+    }
+
+    .icon-btn.prev-arrow {
+      background: #FFFDF9;
+      padding: 0 10px;
+    }
+
+    /* Music Button in Bottom-Left Corner */
+    .sound-corner {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 49;
+    }
+
+    /* Fallback Next Page Button (~6s) in Bottom-Right */
+    .fallback-next {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      transform: translateY(16px);
+      z-index: 48;
+      opacity: 0;
+      pointer-events: none;
+      background: var(--cream);
+      color: var(--ink);
+      border: 1.5px dashed var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font-hand);
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(43, 27, 23, 0.12);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      white-space: nowrap;
+    }
+
+    .fallback-next.is-visible {
+      opacity: 0.94;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Book & Page Sections */
+    .scrapbook-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    section.page {
+      position: absolute;
+      inset: 0;
+      padding: 56px 18px 54px;
+      display: none;
+      flex-direction: column;
+      justify-content: safe center;
+      align-items: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: var(--cream);
+      transform-origin: left center;
+      backface-visibility: hidden;
+      scrollbar-width: none;
+    }
+
+    section.page::-webkit-scrollbar {
+      display: none;
+    }
+
+    section.page.is-active {
+      display: flex;
+      z-index: 10;
+    }
+
+    section.page.is-leaving {
+      display: flex;
+      z-index: 20;
+    }
+
+    /* Paper Background Variants */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(154, 208, 245, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(154, 208, 245, 0.28) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .bg-dots {
+      background-image: radial-gradient(rgba(43, 27, 23, 0.16) 1.1px, transparent 1.1px);
+      background-size: 18px 18px;
+    }
+
+    .bg-lined {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(154, 208, 245, 0.35) 27px,
+        rgba(154, 208, 245, 0.35) 28px
+      );
+    }
+
+    .bg-desk {
+      background-color: #F4E3C8;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(255, 246, 229, 0.8), transparent 70%),
+        repeating-linear-gradient(90deg, rgba(43, 27, 23, 0.03) 0 1px, transparent 1px 36px);
+    }
+
+    /* Typography Helpers */
+    .title-serif {
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1.12;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .hand-note {
+      font-family: var(--font-hand);
+      font-size: 19px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Washi Tape & Stickers */
+    .washi {
+      position: absolute;
+      width: 78px;
+      height: 22px;
+      opacity: 0.82;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: 0 1px 3px rgba(43, 27, 23, 0.12);
+      clip-path: polygon(2% 0%, 98% 2%, 100% 20%, 97% 48%, 100% 80%, 98% 100%, 2% 98%, 0% 78%, 3% 48%, 0% 18%);
+    }
+
+    .washi-pink {
+      background: repeating-linear-gradient(45deg, var(--pink), var(--pink) 8px, #FFE2EA 8px, #FFE2EA 16px);
+    }
+
+    .washi-butter {
+      background: repeating-linear-gradient(-45deg, var(--butter), var(--butter) 7px, #FFF2C4 7px, #FFF2C4 14px);
+    }
+
+    .washi-sky {
+      background: radial-gradient(#fff 2px, transparent 2.5px) 0 0 / 10px 10px, var(--sky);
+    }
+
+    .washi-peach {
+      background: rgba(255, 184, 140, 0.85);
+    }
+
+    .sticker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFDF9;
+      border: 3px solid #FFFDF9;
+      border-radius: 16px;
+      box-shadow: var(--shadow-sticker), 0 0 0 1.5px rgba(43, 27, 23, 0.09);
+    }
+
+    /* Wobbling Doodles */
+    .doodle {
+      position: absolute;
+      pointer-events: none;
+      animation: wobble 3.8s ease-in-out infinite;
+    }
+
+    .doodle.slow {
+      animation-duration: 5.2s;
+      animation-delay: -1.4s;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50% { transform: rotate(5deg) translateY(-3px); }
+    }
+
+    /* Primary Scrapbook CTA Button */
+    .btn-scrap {
+      appearance: none;
+      border: 2px solid var(--ink);
+      background: var(--butter);
+      color: var(--ink);
+      font-family: var(--font-hand);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-scrap:hover {
+      background: var(--peach);
+    }
+
+    .btn-scrap:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn-scrap.red {
+      background: var(--tomato);
+      color: #FFFDF9;
+    }
+
+    .btn-scrap.pink {
+      background: var(--pink);
+    }
+
+    /* ==================== PAGE 1: SEALED POSTCARD ==================== */
+    .postcard-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 332px;
+      perspective: 1200px;
+      margin: 6px 0 14px;
+    }
+
+    .postcard {
+      position: relative;
+      width: 100%;
+      height: 236px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .postcard-face {
+      position: absolute;
+      inset: 0;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      background: #FFFDF6;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .postcard-front {
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .postcard.is-flipped .postcard-front {
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .postcard.is-flipped .postcard-back {
+      z-index: 5;
+      pointer-events: auto;
+    }
+
+    .postcard-face::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 9px;
+      border: 3px solid transparent;
+      background:
+        repeating-linear-gradient(
+          135deg,
+          var(--tomato) 0 10px,
+          transparent 10px 18px,
+          var(--sky) 18px 28px,
+          transparent 28px 36px
+        ) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .postcard-back {
+      transform: rotateY(180deg);
+      background: var(--butter);
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .postcard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 2;
+    }
+
+    .postmark {
+      border: 2px dashed var(--tomato);
+      color: var(--tomato);
+      border-radius: 50%;
+      width: 72px;
+      height: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.15;
+      transform: rotate(-10deg);
+      padding: 4px;
+      background: rgba(255, 246, 229, 0.7);
+    }
+
+    .stamp-box {
+      width: 60px;
+      height: 70px;
+      padding: 3px;
+      background: var(--pink);
+      border: 2px dotted var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transform: rotate(4deg);
+      box-shadow: 2px 2px 0 rgba(43, 27, 23, 0.15);
+    }
+
+    .stamp-photo {
+      width: 100%;
+      height: 48px;
+      object-fit: cover;
+      object-position: 54% 32%;
+      border-radius: 2px;
+      border: 1px solid rgba(43, 27, 23, 0.25);
+      display: block;
+    }
+
+    .stamp-box span {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .heart-seal {
+      position: relative;
+      z-index: 6;
+      align-self: center;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--tomato);
+      border: 4px solid #FFFDF9;
+      box-shadow: 0 6px 14px rgba(232, 72, 59, 0.35), 0 0 0 2px var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      cursor: pointer;
+      transform-origin: bottom right;
+    }
+
+    .postcard-hint {
+      font-size: 16px;
+      color: var(--ink-soft);
+      text-align: center;
+      max-width: 280px;
+      margin: 10px 0 0;
+    }
+
+    /* ==================== PAGE 2: CHAT INTRO ==================== */
+    .chat-card {
+      width: 100%;
+      max-width: 344px;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      background: var(--butter);
+      border-bottom: 2px solid var(--ink);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--peach);
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .chat-body {
+      padding: 14px 12px 16px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      background: #FFFBF2;
+    }
+
+    .chat-bubble {
+      max-width: 84%;
+      padding: 9px 13px;
+      border-radius: 16px 16px 16px 4px;
+      border: 1.5px solid var(--ink);
+      font-size: 18px;
+      line-height: 1.3;
+      background: var(--pink);
+      color: var(--ink);
+      box-shadow: 2px 2px 0 rgba(43, 27, 23, 0.14);
+      align-self: flex-start;
+      position: relative;
+    }
+
+    .chat-bubble.alt {
+      background: var(--cream);
+    }
+
+    .chat-bubble.typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 14px;
+      background: var(--cream);
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: 0.4;
+      animation: typingBounce 1s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .open-bubble-btn {
+      align-self: flex-end;
+      margin-top: 6px;
+      background: var(--tomato);
+      color: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 18px 18px 4px 18px;
+      padding: 11px 20px;
+      font-family: var(--font-hand);
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      position: relative;
+    }
+
+    .floating-heart {
+      position: absolute;
+      font-size: 16px;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* ==================== PAGE 3: SCRATCH TO REVEAL ==================== */
+    .scratch-card-frame {
+      position: relative;
+      width: 100%;
+      max-width: 326px;
+      height: 235px;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .scratch-under {
+      position: absolute;
+      inset: 0;
+      padding: 20px;
+      background: radial-gradient(circle at center, #FFFDF9, var(--butter));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      z-index: 4;
+    }
+
+    .scratch-age-reveal {
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ==================== PAGE 4: PHOTO BOOTH ==================== */
+    .booth-layout {
+      width: 100%;
+      max-width: 352px;
+      display: grid;
+      grid-template-columns: 1fr 98px;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .booth-machine {
+      position: relative;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 46px 12px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .booth-curtain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--tomato) 0 18px,
+        #FFF6E5 18px 34px
+      );
+      border-bottom: 2px solid var(--ink);
+      border-radius: 0 0 10px 10px;
+    }
+
+    .booth-viewfinder {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--sky);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .booth-shutter-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--tomato);
+      border: 4px solid #FFFDF9;
+      box-shadow: 0 0 0 2px var(--ink), 0 5px 0 var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #fff;
+      transition: transform 0.1s ease;
+    }
+
+    .booth-shutter-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 2px var(--ink), 0 2px 0 var(--ink);
+    }
+
+    .photo-strip {
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+      justify-content: flex-start;
+    }
+
+    .strip-slot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #EFE4CE;
+      border: 1.5px dashed rgba(43, 27, 23, 0.35);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--ink-soft);
+      text-align: center;
+      position: relative;
+    }
+
+    .strip-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .booth-flash {
+      position: fixed;
+      inset: 0;
+      background: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* ==================== PAGE 5: POLAROID MEMORIES ==================== */
+    .polaroid-deck {
+      position: relative;
+      width: 276px;
+      height: 332px;
+      margin: 10px 0 14px;
+    }
+
+    .polaroid-card {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px 12px 46px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .polaroid-photo {
+      width: 100%;
+      height: 215px;
+      background: var(--butter);
+      border: 1.5px solid rgba(43, 27, 23, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .polaroid-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      font-size: 19px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .replace-badge {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .replace-badge code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px dashed var(--ink);
+    }
+
+    /* ==================== PAGE 6: REASONS I ADORE YOU ==================== */
+    .reasons-grid {
+      width: 100%;
+      max-width: 344px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .sticky-note {
+      position: relative;
+      min-height: 98px;
+      padding: 10px;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px 8px 16px 8px;
+      box-shadow: 3px 4px 0 rgba(43, 27, 23, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .sticky-note:nth-child(odd) { transform: rotate(-1.5deg); }
+    .sticky-note:nth-child(even) { transform: rotate(1.5deg); }
+    .sticky-note.is-open { transform: rotate(0deg) scale(1.02); background: #FFFDF9 !important; }
+
+    /* ==================== PAGE 7: LOVE LETTER ==================== */
+    .letter-paper {
+      width: 100%;
+      max-width: 336px;
+      background: #FFFDF7;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      transform-origin: top center;
+    }
+
+    .letter-sealed-cover {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 22px 10px;
+    }
+
+    .letter-body {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 18px;
+      line-height: 1.38;
+      overflow: visible;
+    }
+
+    /* ==================== PAGE 8: BIRTHDAY CAKE ==================== */
+    .cake-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0;
+      position: relative;
+    }
+
+    .candle-flame {
+      transform-origin: center bottom;
+      animation: flicker 0.55s infinite alternate ease-in-out;
+      cursor: pointer;
+    }
+
+    .candle-flame.is-out {
+      animation: none !important;
+      opacity: 0 !important;
+      transform: scale(0) !important;
+      pointer-events: none;
+    }
+
+    .smoke-puff {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    @keyframes flicker {
+      0% { transform: scaleY(1) rotate(-3deg); opacity: 0.92; }
+      100% { transform: scaleY(1.12) rotate(3deg); opacity: 1; }
+    }
+
+    /* ==================== PAGE 9: FINALE ==================== */
+    .finale-card {
+      width: 100%;
+      max-width: 334px;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stamp-rsvp {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--tomato);
+      border: 2.5px solid var(--tomato);
+      padding: 3px 10px;
+      border-radius: 6px;
+      transform: rotate(-5deg);
+      display: inline-block;
+    }
+
+    .screen-emoji {
+      position: absolute;
+      pointer-events: none;
+      z-index: 85;
+      line-height: 1;
+    }
+
+    .finale-popup {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: calc(100% - 48px);
+      max-width: 300px;
+      background: #FFFDF9;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: center;
+      box-shadow: 5px 5px 0 var(--ink), 0 18px 36px rgba(43, 27, 23, 0.25);
+      z-index: 88;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .finale-popup.is-shown {
+      pointer-events: auto;
+    }
+
+    /* ==================== PAGE 10: CHIBI & VIDEO FINALE ==================== */
+    .end-wrap {
+      width: 100%;
+      max-width: 344px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chibi-stage {
+      position: relative;
+      width: 100%;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .chibi-pic-box {
+      width: 124px;
+      height: 124px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(43, 27, 23, 0.16);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chibi-pic-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: 50% 48%;
+      transform: scale(1.48);
+      display: block;
+    }
+
+    .chibi-bubble {
+      flex: 1;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .video-card {
+      position: relative;
+      z-index: 65;
+      width: 100%;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 10px 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .video-card video {
+      position: relative;
+      z-index: 66;
+      width: 100%;
+      max-height: 225px;
+      border-radius: 10px;
+      background: #161211;
+      display: block;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" id="phoneFrame">
+    <!-- Subtle paper texture -->
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="booth-flash" id="boothFlash" aria-hidden="true"></div>
+
+    <!-- Persistent Top Bar -->
+    <header class="topbar">
+      <div class="page-pill" id="pageIndicator">page 1 / 10</div>
+      <div class="topbar-controls">
+        <button class="icon-btn prev-arrow" id="topPrevBtn" type="button" aria-label="Previous page">
+          ← prev
+        </button>
+        <button class="icon-btn next-arrow" id="topNextBtn" type="button" aria-label="Next page">
+          next →
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrapbook Pages Stage -->
+    <main class="scrapbook-stage" id="scrapbookStage">
+
+      <!-- ==================== PAGE 1: SEALED POSTCARD ==================== -->
+      <section class="page bg-desk is-active" data-page="1">
+        <span class="doodle" style="top: 66px; left: 22px; font-size: 24px;">✨</span>
+        <span class="doodle slow" style="bottom: 72px; right: 24px; font-size: 24px;">🌸</span>
+
+        <div class="postcard-wrap">
+          <div class="postcard" id="postcard">
+            <!-- Front -->
+            <div class="postcard-face postcard-front">
+              <div class="postcard-top">
+                <div class="postmark" id="postcardDateStamp">
+                  <span>SPECIAL</span>
+                  <span id="postmarkDate">[DATE]</span>
+                  <span>AIRMAIL</span>
+                </div>
+                <div class="stamp-box">
+                  <img src="assets/Shilu (10).jpg" alt="Shilu" class="stamp-photo" />
+                  <span>LOVE</span>
+                </div>
+              </div>
+
+              <div style="text-align:center; z-index:2; margin: 4px 0;">
+                <h1 class="title-serif" style="font-size: 31px;">
+                  For <span data-bind="herName">Shilu</span> 💌
+                </h1>
+              </div>
+
+              <div style="display:flex; align-items:flex-end; justify-content:space-between; z-index:3;">
+                <span class="hand-note" style="font-size:17px; color:var(--ink-soft);">
+                  from <strong data-bind="myName">Honey</strong>
+                </span>
+                <button class="heart-seal" id="heartSealBtn" type="button" aria-label="Tap sticker to open">
+                  ❤️
+                </button>
+              </div>
+            </div>
+
+            <!-- Back -->
+            <div class="postcard-face postcard-back">
+              <span class="mono-label" style="color:var(--tomato);">Postcard Unsealed!</span>
+              <h2 class="title-serif" style="font-size: 26px;">
+                Happy Birthday,<br /><span data-bind="herName">Shilu</span>! 🎉
+              </h2>
+              <p class="hand-note" style="margin:0;">
+                I made a whole little scrapbook just for you.
+              </p>
+              <button class="btn-scrap red" id="openBookBtn" type="button" style="font-size:18px; padding:8px 18px;">
+                Flip inside →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="postcard-hint" id="postcardHint">
+          Tap the sticker to open. Sound on for the full magic.
+        </p>
+      </section>
+
+      <!-- ==================== PAGE 2: HONEY IS TYPING ==================== -->
+      <section class="page bg-grid" data-page="2">
+        <div class="washi washi-pink" style="top: 48px; left: 32px; transform: rotate(-11deg);"></div>
+        <div class="washi washi-butter" style="top: 50px; right: 32px; transform: rotate(9deg);"></div>
+
+        <div class="chat-card">
+          <div class="chat-header">
+            <div class="chat-avatar">🧸</div>
+            <div>
+              <div style="font-weight:700; font-size:18px; line-height:1;">
+                <span data-bind="myName">Honey</span> ❤️
+              </div>
+              <div class="mono-label" style="font-size:10px; color:var(--ink-soft);">
+                typing for you...
+              </div>
+            </div>
+          </div>
+          <div class="chat-body" id="chatBody"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: SCRATCH TO REVEAL ==================== -->
+      <section class="page bg-dots" data-page="3">
+        <span class="doodle" style="top: 66px; right: 24px; font-size: 24px;">🌟</span>
+        <span class="doodle slow" style="bottom: 70px; left: 22px; font-size: 24px;">🎈</span>
+
+        <h2 class="title-serif" style="font-size: 26px; text-align:center; margin-bottom: 4px;">
+          A little golden ticket
+        </h2>
+        <p class="hand-note" style="margin: 0 0 8px; color: var(--ink-soft);">
+          Rub the silver foil with your finger!
+        </p>
+
+        <div class="scratch-card-frame" id="scratchFrame">
+          <div class="washi washi-sky" style="top:-8px; left:24px; transform:rotate(-5deg);"></div>
+          <div class="scratch-under">
+            <span class="mono-label" style="color:var(--tomato);">★ Official Announcement ★</span>
+            <p class="hand-note" style="margin: 2px 0; font-size: 20px;">it's officially your day</p>
+            <h3 class="title-serif" style="font-size: 27px; color: var(--tomato);">
+              Happy Birthday,<br /><span data-bind="herName">Shilu</span> 🎂
+            </h3>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <div class="scratch-age-reveal" id="scratchRevealArea">
+          <span class="mono-label" id="scratchProgressLabel" style="color:var(--ink-soft);">
+            cleared: 0%
+          </span>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: PHOTO BOOTH ==================== -->
+      <section class="page bg-grid" data-page="4">
+        <h2 class="title-serif" style="font-size: 24px; text-align:center; margin-bottom: 4px;">
+          Birthday Photo Booth 📸
+        </h2>
+        <p class="hand-note" style="margin: 0 0 10px; color: var(--ink-soft);" id="boothSubtitle">
+          Tap the red shutter 3 times to print our strip!
+        </p>
+
+        <div class="booth-layout">
+          <div class="booth-machine">
+            <div class="booth-curtain"></div>
+            <div class="booth-viewfinder" id="boothViewfinder">
+              <div style="font-size: 34px;" id="boothPoseEmoji">😚</div>
+              <div class="hand-note" style="font-size: 17px; font-weight:700;" id="boothPoseText">
+                Pose 1: Big birthday smile!
+              </div>
+              <span class="mono-label" id="boothCounter" style="font-size:10px; margin-top:4px;">0 / 3 snaps</span>
+            </div>
+            <button class="booth-shutter-btn" id="boothShutterBtn" type="button" aria-label="Take photo">
+              📷
+            </button>
+          </div>
+
+          <div class="photo-strip" id="photoStrip">
+            <div class="strip-slot" data-slot="0">snap 1</div>
+            <div class="strip-slot" data-slot="1">snap 2</div>
+            <div class="strip-slot" data-slot="2">snap 3</div>
+          </div>
+        </div>
+
+        <div id="boothNextWrap" style="margin-top: 14px; min-height: 44px; display:flex; align-items:center;"></div>
+      </section>
+
+      <!-- ==================== PAGE 5: POLAROID MEMORIES ==================== -->
+      <section class="page bg-lined" data-page="5">
+        <h2 class="title-serif" style="font-size: 25px; text-align:center; margin-bottom: 2px;">
+          Us in Polaroids 💕
+        </h2>
+        <p class="hand-note" style="margin: 0; color: var(--ink-soft);" id="polaroidHint">
+          Tap a photo to flip through our snapshots
+        </p>
+
+        <div class="polaroid-deck" id="polaroidDeck"></div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="mono-label" id="polaroidCounter">1 / 1</span>
+          <button class="btn-scrap" id="polaroidNextBtn" type="button" style="font-size:17px; padding:7px 16px;">
+            Next snapshot ↻
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 6: REASONS I ADORE YOU ==================== -->
+      <section class="page bg-dots" data-page="6">
+        <h2 class="title-serif" style="font-size: 24px; text-align:center; margin-bottom: 2px;">
+          Little Things I Love 💛
+        </h2>
+        <p class="hand-note" style="margin: 0; color: var(--ink-soft);" id="reasonsSubtitle">
+          Tap each sticky note to peel it open
+        </p>
+
+        <div class="reasons-grid" id="reasonsGrid"></div>
+
+        <div id="reasonsDoneWrap" style="min-height: 44px; display:flex; align-items:center;"></div>
+      </section>
+
+      <!-- ==================== PAGE 7: HONEY'S LETTER ==================== -->
+      <section class="page bg-lined" data-page="7">
+        <span class="doodle" style="top: 60px; left: 20px; font-size: 22px;">✉️</span>
+        <span class="doodle slow" style="bottom: 66px; right: 20px; font-size: 22px;">🌷</span>
+
+        <div class="letter-paper" id="letterPaper">
+          <div class="washi washi-pink" style="top:-10px; left:50%; transform:translateX(-50%) rotate(-2deg);"></div>
+
+          <div class="letter-sealed-cover" id="letterCover">
+            <span class="mono-label" style="color:var(--tomato);">Handwritten Note</span>
+            <h2 class="title-serif" style="font-size: 27px;">
+              A Letter for <span data-bind="herName">Shilu</span>
+            </h2>
+            <p class="hand-note" style="margin:0; color:var(--ink-soft);">
+              Folded neatly &amp; taped with care.
+            </p>
+            <button class="btn-scrap pink" id="unfoldLetterBtn" type="button">
+              Unfold letter 💌
+            </button>
+          </div>
+
+          <div class="letter-body" id="letterBody">
+            <h3 class="title-serif" style="font-size: 22px; color: var(--tomato);">
+              Dear <span data-bind="herName">Shilu</span>,
+            </h3>
+            <div id="letterParagraphs"></div>
+            <p class="hand-note" style="margin: 6px 0 0; font-weight:700;">
+              Forever yours,<br /><span data-bind="myName">Honey</span> ❤️
+            </p>
+            <div style="margin-top:8px; text-align:center;">
+              <button class="btn-scrap" id="letterNextBtn" type="button" style="font-size:18px; padding:8px 18px;">
+                Keep flipping →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 8: MAKE A WISH (CAKE) ==================== -->
+      <section class="page bg-dots" data-page="8">
+        <h2 class="title-serif" style="font-size: 27px; text-align:center; margin-bottom: 2px;">
+          Make a Birthday Wish ✨
+        </h2>
+        <p class="hand-note" style="margin: 0 0 6px; color: var(--ink-soft);" id="cakePrompt">
+          Close your eyes &amp; tap to blow out the candles!
+        </p>
+
+        <div class="cake-stage">
+          <!-- Cute hand-drawn style SVG cake -->
+          <svg width="240" height="200" viewBox="0 0 240 200" id="cakeSvg" aria-label="Birthday cake">
+            <!-- Doily -->
+            <ellipse cx="120" cy="176" rx="102" ry="16" fill="#FFE8A3" stroke="#2B1B17" stroke-width="2.5" />
+            <!-- Bottom layer -->
+            <rect x="46" y="120" width="148" height="52" rx="14" fill="#FFB88C" stroke="#2B1B17" stroke-width="2.5" />
+            <!-- Bottom frosting -->
+            <path d="M46 132 Q62 146 78 132 Q94 146 110 132 Q126 146 142 132 Q158 146 174 132 Q186 144 194 132 L194 126 Q194 118 182 118 L58 118 Q46 118 46 126 Z" fill="#FFFDF9" stroke="#2B1B17" stroke-width="2.2" />
+            <!-- Top layer -->
+            <rect x="68" y="76" width="104" height="44" rx="12" fill="#FFC9D6" stroke="#2B1B17" stroke-width="2.5" />
+            <!-- Top frosting -->
+            <path d="M68 88 Q82 100 96 88 Q110 100 124 88 Q138 100 152 88 Q164 98 172 88 L172 82 Q172 74 162 74 L78 74 Q68 74 68 82 Z" fill="#FFFDF9" stroke="#2B1B17" stroke-width="2.2" />
+            <!-- Sprinkles -->
+            <circle cx="88" cy="108" r="3" fill="#E8483B" />
+            <circle cx="120" cy="106" r="3" fill="#9AD0F5" />
+            <circle cx="148" cy="110" r="3" fill="#FFE8A3" />
+            <circle cx="78" cy="154" r="3.2" fill="#FFC9D6" />
+            <circle cx="112" cy="156" r="3.2" fill="#9AD0F5" />
+            <circle cx="152" cy="153" r="3.2" fill="#E8483B" />
+            <!-- 3 Candles -->
+            <g id="candle1">
+              <rect x="88" y="44" width="10" height="30" rx="3" fill="#9AD0F5" stroke="#2B1B17" stroke-width="2" />
+              <path class="candle-flame" d="M93 22 C98 30 99 38 93 42 C87 38 88 30 93 22 Z" fill="#FFB800" stroke="#E8483B" stroke-width="1.5" />
+            </g>
+            <g id="candle2">
+              <rect x="115" y="40" width="10" height="34" rx="3" fill="#FFE8A3" stroke="#2B1B17" stroke-width="2" />
+              <path class="candle-flame" d="M120 18 C125 26 126 34 120 38 C114 34 115 26 120 18 Z" fill="#FFB800" stroke="#E8483B" stroke-width="1.5" />
+            </g>
+            <g id="candle3">
+              <rect x="142" y="44" width="10" height="30" rx="3" fill="#FFC9D6" stroke="#2B1B17" stroke-width="2" />
+              <path class="candle-flame" d="M147 22 C152 30 153 38 147 42 C141 38 142 30 147 22 Z" fill="#FFB800" stroke="#E8483B" stroke-width="1.5" />
+            </g>
+          </svg>
+
+          <button class="btn-scrap red" id="blowCandlesBtn" type="button">
+            Blow out candles 🌬️
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 9: FINALE ==================== -->
+      <section class="page bg-desk" data-page="9">
+        <span class="doodle" style="top: 62px; left: 24px; font-size: 24px;">🎉</span>
+        <span class="doodle slow" style="top: 66px; right: 24px; font-size: 24px;">💖</span>
+
+        <div class="finale-card">
+          <div class="washi washi-sky" style="top:-10px; left:28px; transform:rotate(-6deg);"></div>
+          <div class="washi washi-pink" style="top:-10px; right:28px; transform:rotate(6deg);"></div>
+
+          <span class="stamp-rsvp">18 DEC • HAPPY 25TH!</span>
+
+          <h2 class="title-serif" style="font-size: 28px;">
+            See you on <span data-bind="partyDate">18 Dec</span>, <span data-bind="herName">Shilu</span>! 🥂
+          </h2>
+
+          <p class="hand-note" style="margin:0;">
+            Wishing you the sweetest 25th birthday, <strong data-bind="herName">Shilu</strong> — celebrate big on <strong>18 Dec</strong> &amp; keep smiling always!
+          </p>
+
+          <button class="btn-scrap red" id="thankYouBtn" type="button" style="width:100%;">
+            Thank you ❤️
+          </button>
+
+          <div style="display:flex; gap:10px; width:100%; justify-content:center; flex-wrap:wrap;">
+            <button class="btn-scrap pink" id="hugConfettiBtn" type="button" style="font-size:17px; padding:8px 14px;">
+              Send a hug 🤗
+            </button>
+            <button class="btn-scrap" id="toPage10Btn" type="button" style="font-size:17px; padding:8px 14px;">
+              One last surprise 🎬 →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 10: CHIBI & VIDEO FINALE ==================== -->
+      <section class="page bg-dots" data-page="10">
+        <span class="doodle" style="top: 58px; left: 20px; font-size: 22px;">🌟</span>
+        <span class="doodle slow" style="top: 62px; right: 20px; font-size: 22px;">🎬</span>
+
+        <div class="end-wrap">
+          <h2 class="title-serif" style="font-size: 23px; text-align:center;">
+            Our Little Bonus Finale 💕
+          </h2>
+
+          <button class="chibi-stage" id="chibiStageBtn" type="button" aria-label="Tap cute couple sticker">
+            <div class="washi washi-pink" style="top:-10px; left:24px; transform:rotate(-5deg);"></div>
+            <div class="chibi-pic-box" id="chibiPicBox">
+              <img src="assets/Shilu (13).jpg" alt="Cute Honey and Shilu sticker" />
+            </div>
+            <div class="chibi-bubble">
+              <span class="mono-label" style="color:var(--tomato); font-weight:700;">TAP US ✨</span>
+              <div class="hand-note" id="chibiSpeech" style="font-size:17px; line-height:1.25;">
+                Us in cute chibi mode! Tap for sparkles 💖
+              </div>
+              <span class="mono-label" id="chibiTapCount" style="font-size:9px; color:var(--ink-soft);">0 love taps</span>
+            </div>
+          </button>
+
+          <div class="video-card">
+            <div class="washi washi-butter" style="top:-10px; right:26px; transform:rotate(6deg);"></div>
+            <video id="finaleVideo" src="assets/video.mp4" controls playsinline preload="auto"></video>
+            <div id="videoStatusNote" class="hand-note" style="font-size:15px; text-align:center; margin-top:4px; color:var(--ink-soft);">
+              Press play for our special memory 🎥❤️
+            </div>
+          </div>
+
+          <button class="btn-scrap" id="replayBtn" type="button" style="font-size:17px; padding:7px 18px;">
+            Replay scrapbook ↺
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Music Toggle in Bottom-Left Corner -->
+    <audio id="bgMusic" src="assets/music.mp3" loop autoplay preload="auto"></audio>
+    <button class="icon-btn sound-corner" id="soundToggle" type="button" aria-label="Toggle music">
+      <span id="soundIcon">🔊</span>
+      <span id="soundText">ON</span>
+    </button>
+
+    <!-- Gentle 6-second Fallback Button -->
+    <button class="fallback-next" id="fallbackNextBtn" type="button">
+      Next page →
+    </button>
+
+    <!-- Finale Pop-up Banner -->
+    <div class="finale-popup" id="finalePopup" role="status" aria-live="polite">
+      <div id="finalePopupEmoji" style="font-size: 32px; margin-bottom: 4px;">❤️</div>
+      <div id="finalePopupText" class="hand-note" style="font-size: 20px; font-weight: 700;"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       PHOTOS ARRAYS (From /assets folder)
+       Page 1 Stamp uses Shilu (10).jpg
+       Page 4 Photo Booth uses Shilu (11).jpg, Shilu (12).jpg, Shilu (7).jpg
+       Page 5 Polaroid Deck uses remaining images (1, 2, 3, 4, 5, 6, 8, 9)
+       ========================================================================= */
+    const BOOTH_PHOTOS = [
+      {
+        src: "assets/Shilu (11).jpg",
+        caption: "Snap 1 — Always glowing 💕",
+        pos: "50% 14%"
+      },
+      {
+        src: "assets/Shilu (12).jpg",
+        caption: "Snap 2 — My favorite smile ✨",
+        pos: "48% 12%",
+        zoom: 1.75,
+        origin: "48% 24%"
+      },
+      {
+        src: "assets/Shilu (7).jpg",
+        caption: "Snap 3 — Birthday queen 👑",
+        pos: "50% 20%"
+      }
+    ];
+
+    const PHOTOS = [
+      {
+        src: "assets/Shilu (1).jpg",
+        caption: "Pretty in black & that smile ✨",
+        pos: "53% 14%"
+      },
+      {
+        src: "assets/Shilu (4).jpg",
+        caption: "Still my favorite adventure together ✨",
+        pos: "48% 22%"
+      },
+      {
+        src: "assets/Shilu (2).jpg",
+        caption: "Brightest smile on the lawn 🌿",
+        pos: "50% 22%"
+      },
+      {
+        src: "assets/Shilu (3).jpg",
+        caption: "My favorite look at you 💕",
+        pos: "50% 38%"
+      },
+      {
+        src: "assets/Shilu (5).jpg",
+        caption: "Every moment with you feels like sunshine ☀️",
+        pos: "50% 28%"
+      },
+      {
+        src: "assets/Shilu (9).jpg",
+        caption: "Here's to a million more memories ❤️",
+        fit: "contain",
+        bg: "#161211",
+        pos: "50% 50%"
+      },
+      {
+        src: "assets/Shilu (6).jpg",
+        caption: "Proof we always laugh way too hard 😄",
+        pos: "64% 18%"
+      },
+      {
+        src: "assets/Shilu (8).jpg",
+        caption: "So lucky to celebrate you today 🎂",
+        pos: "50% 16%"
+      }
+    ];
+
+    /* =========================================================================
+       CONFIG OBJECT — Edit all personal details in one place!
+       ========================================================================= */
+    const CONFIG = {
+      herName: "Shilu",
+      myName: "Honey",
+      age: 25,
+      party: {
+        date: "18 Dec",
+        time: "[TIME]",
+        venueName: "[VENUE NAME]",
+        venueAddress: "[ADDRESS]",
+        mapsUrl: "https://maps.google.com/?q=[VENUE+NAME+ADDRESS]",
+        dressCode: "Wear something pink"
+      },
+      chat: [
+        "Hi Shilu ❤️",
+        "I know you've been really tired lately",
+        "so I made something for you 🤗",
+        "just tap and see"
+      ],
+      reasons: [
+        "The way your eyes crinkle when you really laugh",
+        "How warm and safe every hug with you feels",
+        "Your sleepy voice in the morning ☀️",
+        "How hard you care for the people you love",
+        "Every silly inside joke only we understand",
+        "Simply being my favorite person on earth 💕"
+      ],
+      letter: [
+        "Happy 25th Birthday, my love! You've been working so hard lately, so I wanted to make you a warm little corner that belongs only to you.",
+        "Thank you for filling my days with laughter, softness, and the best memories. Wishing you deep rest, sweet cake, and all the love today!"
+      ],
+      boothPhotos: BOOTH_PHOTOS,
+      photos: PHOTOS,
+      // Background music in /assets plus optional SFX (silent fallback if any SFX missing)
+      audio: {
+        music: "assets/music.mp3",
+        pop: "audio/pop.mp3",
+        click: "audio/click.mp3",
+        shutter: "audio/shutter.mp3",
+        chime: "audio/chime.mp3"
+      }
+    };
+
+    /* =========================================================================
+       AUDIO CONTROLLER (Autoplay + Autoloop for assets/music.mp3 + silent SFX fallback)
+       ========================================================================= */
+    const AudioManager = (() => {
+      const MUSIC_START_SEC = 10;
+      let enabled = true;
+      let userMuted = false;
+      let musicStartedAtOffset = false;
+      const tracks = {};
+
+      function loadTrack(key, src, loop = false, volume = 0.6) {
+        try {
+          const audio = new Audio();
+          audio.src = src;
+          audio.loop = loop;
+          audio.volume = volume;
+          audio.preload = "auto";
+          audio._broken = false;
+          audio.addEventListener("error", () => {
+            audio._broken = true;
+          });
+          tracks[key] = audio;
+        } catch (_) {
+          // Work silently if Audio API fails
+        }
+      }
+
+      function applyStartOffset(bg) {
+        if (!bg || musicStartedAtOffset) return;
+        if (bg.readyState >= 1) {
+          try {
+            bg.currentTime = MUSIC_START_SEC;
+            musicStartedAtOffset = true;
+          } catch (_) {}
+        }
+      }
+
+      function tryPlayMusic() {
+        const bg = tracks.music;
+        if (!bg || bg._broken || !enabled || userMuted) return;
+        bg.loop = true;
+        applyStartOffset(bg);
+        if (bg.paused) {
+          bg.play().then(() => {
+            if (!musicStartedAtOffset) {
+              try {
+                bg.currentTime = MUSIC_START_SEC;
+                musicStartedAtOffset = true;
+              } catch (_) {}
+            }
+          }).catch(() => {
+            // Browser blocked unmuted autoplay until first gesture
+          });
+        }
+      }
+
+      function init() {
+        const bgEl = document.getElementById("bgMusic");
+        if (bgEl) {
+          bgEl.src = CONFIG.audio.music;
+          bgEl.loop = true;
+          bgEl.volume = 0.45;
+          bgEl._broken = false;
+          bgEl.addEventListener("loadedmetadata", () => applyStartOffset(bgEl));
+          bgEl.addEventListener("error", () => {
+            bgEl._broken = true;
+          });
+          bgEl.addEventListener("ended", () => {
+            if (enabled && !userMuted) {
+              bgEl.currentTime = 0;
+              bgEl.play().catch(() => {});
+            }
+          });
+          tracks.music = bgEl;
+        } else {
+          loadTrack("music", CONFIG.audio.music, true, 0.45);
+        }
+
+        loadTrack("pop", CONFIG.audio.pop, false, 0.55);
+        loadTrack("click", CONFIG.audio.click, false, 0.5);
+        loadTrack("shutter", CONFIG.audio.shutter, false, 0.65);
+        loadTrack("chime", CONFIG.audio.chime, false, 0.6);
+
+        // Attempt autoplay immediately on load
+        tryPlayMusic();
+
+        // If browser blocks autoplay until first gesture, start on first interaction anywhere
+        const unlockHandler = (e) => {
+          const toggleBtn = document.getElementById("soundToggle");
+          if (toggleBtn && toggleBtn.contains(e.target)) return;
+          if (!enabled || userMuted) return;
+          tryPlayMusic();
+          const bg = tracks.music;
+          if (bg && !bg.paused) {
+            ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) =>
+              document.removeEventListener(evt, unlockHandler, true)
+            );
+          }
+        };
+        ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) =>
+          document.addEventListener(evt, unlockHandler, { capture: true, passive: true })
+        );
+      }
+
+      function unlockAndStartMusic() {
+        if (!enabled || userMuted) return;
+        tryPlayMusic();
+      }
+
+      function play(key) {
+        if (!enabled || userMuted) return;
+        const sound = tracks[key];
+        if (!sound || sound._broken) return;
+        try {
+          if (key !== "music") {
+            sound.currentTime = 0;
+          }
+          sound.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        userMuted = !enabled;
+        const bg = tracks.music;
+        if (bg && !bg._broken) {
+          if (enabled) {
+            bg.loop = true;
+            bg.play().catch(() => {});
+          } else {
+            bg.pause();
+          }
+        }
+        return enabled;
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      return { init, unlockAndStartMusic, play, toggle, isEnabled };
+    })();
+
+    /* =========================================================================
+       CONFETTI HELPER
+       ========================================================================= */
+    function popConfetti(opts = {}) {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: opts.count || 45,
+        spread: opts.spread || 65,
+        origin: opts.origin || { y: 0.6 },
+        colors: ["#E8483B", "#FFE8A3", "#FFC9D6", "#9AD0F5", "#FFB88C"],
+        disableForReducedMotion: true
+      });
+    }
+
+    /* =========================================================================
+       POPULATE TEXT FROM CONFIG
+       ========================================================================= */
+    function bindConfigData() {
+      const map = {
+        herName: CONFIG.herName,
+        myName: CONFIG.myName,
+        age: CONFIG.age,
+        partyDate: CONFIG.party.date,
+        partyTime: CONFIG.party.time,
+        partyVenue: `${CONFIG.party.venueName}, ${CONFIG.party.venueAddress}`,
+        dressCode: CONFIG.party.dressCode
+      };
+
+      document.querySelectorAll("[data-bind]").forEach((el) => {
+        const key = el.getAttribute("data-bind");
+        if (map[key] !== undefined) el.textContent = map[key];
+      });
+
+      document.getElementById("postmarkDate").textContent = CONFIG.party.date;
+    }
+
+    /* =========================================================================
+       STATE MACHINE & GSAP 3D PAPER PAGE-FLIP
+       ========================================================================= */
+    const TOTAL_PAGES = 10;
+    let currentPage = 1;
+    let isFlipping = false;
+    let fallbackTimer = null;
+
+    const pages = Array.from(document.querySelectorAll("section.page"));
+    const pageIndicator = document.getElementById("pageIndicator");
+    const fallbackNextBtn = document.getElementById("fallbackNextBtn");
+    const topPrevBtn = document.getElementById("topPrevBtn");
+    const topNextBtn = document.getElementById("topNextBtn");
+
+    function scheduleFallbackNext() {
+      clearTimeout(fallbackTimer);
+      fallbackNextBtn.classList.remove("is-visible");
+      if (currentPage >= TOTAL_PAGES) return;
+      fallbackTimer = setTimeout(() => {
+        if (currentPage < TOTAL_PAGES) {
+          fallbackNextBtn.classList.add("is-visible");
+        }
+      }, 6000);
+    }
+
+    function updateChrome() {
+      pageIndicator.textContent = `page ${currentPage} / ${TOTAL_PAGES}`;
+      topPrevBtn.style.visibility = currentPage <= 1 ? "hidden" : "visible";
+      topNextBtn.style.visibility = currentPage >= TOTAL_PAGES ? "hidden" : "visible";
+    }
+
+    function goToPage(targetPage) {
+      if (isFlipping || targetPage === currentPage) return;
+      if (targetPage < 1 || targetPage > TOTAL_PAGES) return;
+
+      isFlipping = true;
+      clearTimeout(fallbackTimer);
+      fallbackNextBtn.classList.remove("is-visible");
+      AudioManager.play("click");
+
+      if (currentPage === 10 && targetPage !== 10) {
+        const v = document.getElementById("finaleVideo");
+        if (v && !v.paused) v.pause();
+      }
+
+      const outgoing = pages[currentPage - 1];
+      const incoming = pages[targetPage - 1];
+      const forward = targetPage > currentPage;
+
+      incoming.classList.add("is-active");
+      outgoing.classList.add("is-leaving");
+      outgoing.classList.remove("is-active");
+
+      if (typeof gsap !== "undefined") {
+        if (forward) {
+          gsap.set(incoming, { opacity: 0, rotateY: 12, scale: 0.98 });
+          gsap.to(outgoing, {
+            rotateY: -102,
+            opacity: 0.2,
+            duration: 0.58,
+            ease: "power2.inOut",
+            transformOrigin: "left center",
+            onComplete: () => {
+              outgoing.classList.remove("is-leaving");
+              gsap.set(outgoing, { clearProps: "all" });
+            }
+          });
+          gsap.to(incoming, {
+            opacity: 1,
+            rotateY: 0,
+            scale: 1,
+            duration: 0.55,
+            delay: 0.08,
+            ease: "power2.out",
+            onComplete: () => {
+              gsap.set(incoming, { clearProps: "all" });
+              isFlipping = false;
+              onEnterPage(targetPage);
+            }
+          });
+        } else {
+          gsap.set(incoming, { opacity: 1, rotateY: -95, zIndex: 25 });
+          gsap.to(incoming, {
+            rotateY: 0,
+            duration: 0.55,
+            ease: "power2.out",
+            transformOrigin: "left center",
+            onComplete: () => {
+              outgoing.classList.remove("is-leaving");
+              gsap.set(incoming, { clearProps: "all" });
+              isFlipping = false;
+              onEnterPage(targetPage);
+            }
+          });
+        }
+      } else {
+        outgoing.classList.remove("is-leaving");
+        isFlipping = false;
+        onEnterPage(targetPage);
+      }
+
+      currentPage = targetPage;
+      updateChrome();
+      scheduleFallbackNext();
+    }
+
+    function onEnterPage(pageNum) {
+      if (pageNum === 2) startChatSequence();
+      if (pageNum === 3) initScratchCanvas();
+      if (pageNum === 9) popConfetti({ count: 65, spread: 80 });
+      if (pageNum === 10) {
+        popConfetti({ count: 75, spread: 85 });
+        const v = document.getElementById("finaleVideo");
+        if (v && v.readyState === 0) v.load();
+      }
+    }
+
+    topPrevBtn.addEventListener("click", () => goToPage(currentPage - 1));
+    topNextBtn.addEventListener("click", () => goToPage(currentPage + 1));
+    fallbackNextBtn.addEventListener("click", () => goToPage(currentPage + 1));
+
+    const soundToggle = document.getElementById("soundToggle");
+    soundToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const on = AudioManager.toggle();
+      document.getElementById("soundIcon").textContent = on ? "🔊" : "🔇";
+      document.getElementById("soundText").textContent = on ? "ON" : "OFF";
+      soundToggle.classList.toggle("is-muted", !on);
+    });
+
+    /* =========================================================================
+       PAGE 1: SEALED POSTCARD
+       ========================================================================= */
+    function setupPage1() {
+      const postcard = document.getElementById("postcard");
+      const postcardBack = postcard.querySelector(".postcard-back");
+      const sealBtn = document.getElementById("heartSealBtn");
+      const openBookBtn = document.getElementById("openBookBtn");
+      let opened = false;
+
+      if (typeof gsap !== "undefined") {
+        gsap.to(postcard, { y: -5, duration: 2.1, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to(sealBtn, { rotation: 8, duration: 0.7, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      }
+
+      function openPostcard(e) {
+        if (e) e.stopPropagation();
+        if (opened) return;
+        opened = true;
+        postcard.classList.add("is-flipped");
+
+        AudioManager.unlockAndStartMusic();
+        AudioManager.play("chime");
+        popConfetti({ count: 38, spread: 60, origin: { y: 0.55 } });
+        document.getElementById("postcardHint").textContent = "Postcard opened! Tap 'Flip inside' to continue.";
+
+        if (typeof gsap !== "undefined") {
+          gsap.killTweensOf(sealBtn);
+          gsap.killTweensOf(postcard);
+          gsap.to(sealBtn, {
+            scale: 1.18,
+            rotateZ: -38,
+            y: -26,
+            x: 16,
+            opacity: 0,
+            duration: 0.42,
+            ease: "back.in(1.4)"
+          });
+          gsap.to(postcard, {
+            rotateY: 180,
+            y: 0,
+            duration: 0.85,
+            delay: 0.25,
+            ease: "back.out(1.2)"
+          });
+        } else {
+          postcard.style.transform = "rotateY(180deg)";
+        }
+      }
+
+      sealBtn.addEventListener("click", openPostcard);
+      postcard.addEventListener("click", (e) => {
+        if (!opened) {
+          openPostcard(e);
+        } else {
+          goToPage(2);
+        }
+      });
+      postcardBack.addEventListener("click", (e) => {
+        if (!opened) return;
+        e.stopPropagation();
+        goToPage(2);
+      });
+      openBookBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToPage(2);
+      });
+    }
+
+    /* =========================================================================
+       PAGE 2: HONEY IS TYPING (CHAT INTRO)
+       ========================================================================= */
+    let chatStarted = false;
+    function startChatSequence() {
+      if (chatStarted) return;
+      chatStarted = true;
+      const body = document.getElementById("chatBody");
+      body.innerHTML = "";
+
+      const messages = CONFIG.chat || [];
+      let idx = 0;
+
+      function spawnFloatingHearts(anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        const bodyRect = body.getBoundingClientRect();
+        for (let i = 0; i < 6; i++) {
+          const heart = document.createElement("span");
+          heart.className = "floating-heart";
+          heart.textContent = i % 2 === 0 ? "❤️" : "✨";
+          heart.style.left = `${rect.left - bodyRect.left + 20 + Math.random() * 70}px`;
+          heart.style.top = `${rect.top - bodyRect.top}px`;
+          body.appendChild(heart);
+          if (typeof gsap !== "undefined") {
+            gsap.to(heart, {
+              y: -50 - Math.random() * 35,
+              x: (Math.random() - 0.5) * 36,
+              opacity: 0,
+              duration: 1.4 + Math.random() * 0.5,
+              delay: i * 0.14,
+              ease: "power1.out",
+              onComplete: () => heart.remove()
+            });
+          }
+        }
+      }
+
+      function showNextMessage() {
+        if (idx >= messages.length) {
+          const openBtn = document.createElement("button");
+          openBtn.className = "open-bubble-btn";
+          openBtn.type = "button";
+          openBtn.textContent = "Open it ✨";
+          openBtn.addEventListener("click", () => {
+            AudioManager.play("chime");
+            goToPage(3);
+          });
+          body.appendChild(openBtn);
+          if (typeof gsap !== "undefined") {
+            gsap.from(openBtn, { y: 18, scale: 0.85, opacity: 0, duration: 0.45, ease: "back.out(1.8)" });
+          }
+          spawnFloatingHearts(openBtn);
+          return;
+        }
+
+        const typing = document.createElement("div");
+        typing.className = "chat-bubble typing";
+        typing.innerHTML = `<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>`;
+        body.appendChild(typing);
+
+        setTimeout(() => {
+          typing.remove();
+          const bubble = document.createElement("div");
+          bubble.className = `chat-bubble ${idx % 2 === 1 ? "alt" : ""}`;
+          bubble.textContent = messages[idx];
+          body.appendChild(bubble);
+          AudioManager.play("pop");
+
+          if (typeof gsap !== "undefined") {
+            gsap.from(bubble, { y: 16, scale: 0.92, opacity: 0, duration: 0.35, ease: "back.out(1.7)" });
+          }
+          if (idx === messages.length - 1) {
+            spawnFloatingHearts(bubble);
+          }
+
+          idx++;
+          setTimeout(showNextMessage, 650);
+        }, 720);
+      }
+
+      showNextMessage();
+    }
+
+    /* =========================================================================
+       PAGE 3: SCRATCH TO REVEAL
+       ========================================================================= */
+    let scratchInitialized = false;
+    let scratchCompleted = false;
+
+    function initScratchCanvas() {
+      if (scratchInitialized) return;
+      scratchInitialized = true;
+
+      const canvas = document.getElementById("scratchCanvas");
+      const frame = document.getElementById("scratchFrame");
+      const progressLabel = document.getElementById("scratchProgressLabel");
+      const revealArea = document.getElementById("scratchRevealArea");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      const w = frame.clientWidth || 320;
+      const h = frame.clientHeight || 235;
+      canvas.width = w;
+      canvas.height = h;
+
+      // Paint metallic silver sparkle foil
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#D7DADF");
+      grad.addColorStop(0.5, "#EEF0F4");
+      grad.addColorStop(1, "#BFC4CC");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sparkle specks
+      for (let i = 0; i < 180; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.65)" : "rgba(43,27,23,0.08)";
+        ctx.beginPath();
+        ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 2 + 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#5A5552";
+      ctx.font = "bold 28px 'Patrick Hand', cursive";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✨ scratch me ✨", w / 2, h / 2);
+
+      let drawing = false;
+      let moveCount = 0;
+      let lastSoundAt = 0;
+
+      function spawnFlake(x, y) {
+        const flake = document.createElement("span");
+        flake.style.cssText = `
+          position:absolute; left:${x}px; top:${y}px; width:6px; height:6px;
+          background:#D4D8DF; border-radius:2px; pointer-events:none; z-index:6;
+        `;
+        frame.appendChild(flake);
+        if (typeof gsap !== "undefined") {
+          gsap.to(flake, {
+            x: (Math.random() - 0.5) * 38,
+            y: 18 + Math.random() * 24,
+            opacity: 0,
+            rotation: Math.random() * 180,
+            duration: 0.45,
+            onComplete: () => flake.remove()
+          });
+        } else {
+          setTimeout(() => flake.remove(), 350);
+        }
+      }
+
+      function scratchAt(clientX, clientY) {
+        if (scratchCompleted) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * w;
+        const y = ((clientY - rect.top) / rect.height) * h;
+
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        moveCount++;
+        const now = Date.now();
+        if (now - lastSoundAt > 180) {
+          lastSoundAt = now;
+          AudioManager.play("click");
+        }
+        if (moveCount % 3 === 0) spawnFlake(x, y);
+        if (moveCount % 8 === 0) checkClearRatio();
+      }
+
+      function checkClearRatio() {
+        if (scratchCompleted) return;
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let cleared = 0;
+        const step = 16; // sample every 4th pixel
+        const total = Math.floor(data.length / step);
+        for (let i = 3; i < data.length; i += step) {
+          if (data[i] < 128) cleared++;
+        }
+        const pct = Math.min(100, Math.round((cleared / total) * 100));
+        progressLabel.textContent = `cleared: ${pct}%`;
+
+        if (pct >= 55) {
+          scratchCompleted = true;
+          AudioManager.play("chime");
+          popConfetti({ count: 65, spread: 75 });
+
+          if (typeof gsap !== "undefined") {
+            gsap.to(canvas, {
+              opacity: 0,
+              duration: 0.5,
+              onComplete: () => { canvas.style.display = "none"; }
+            });
+          } else {
+            canvas.style.display = "none";
+          }
+
+          revealArea.innerHTML = `
+            <div class="hand-note" style="font-size:21px; font-weight:700;">
+              and just like that, you're turning ${CONFIG.age} ✨
+            </div>
+            <button class="btn-scrap" id="afterScratchBtn" type="button" style="font-size:18px; padding:8px 18px;">
+              To the photo booth →
+            </button>
+          `;
+          document.getElementById("afterScratchBtn").addEventListener("click", () => goToPage(4));
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        scratchAt(e.clientX, e.clientY);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        scratchAt(e.clientX, e.clientY);
+      });
+      canvas.addEventListener("pointerup", () => {
+        drawing = false;
+        checkClearRatio();
+      });
+      canvas.addEventListener("pointercancel", () => { drawing = false; });
+    }
+
+    /* =========================================================================
+       HELPER: RENDER PHOTO OR "REPLACE ME" BLOCK
+       ========================================================================= */
+    function createPhotoNode(photoObj, labelForSlot) {
+      const wrap = document.createElement("div");
+      const bgStyle = photoObj && photoObj.bg ? `background:${photoObj.bg};` : "";
+      wrap.style.cssText = `width:100%; height:100%; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; ${bgStyle}`;
+
+      const fallback = document.createElement("div");
+      fallback.className = "replace-badge";
+      fallback.innerHTML = `
+        <span style="font-size:22px;">📷</span>
+        <code>REPLACE ME</code>
+        <span style="font-size:10px; opacity:0.75;">${photoObj.src || labelForSlot}</span>
+      `;
+
+      if (photoObj && photoObj.src) {
+        const img = document.createElement("img");
+        img.src = photoObj.src;
+        img.alt = photoObj.caption || "Memory";
+        img.style.objectFit = photoObj.fit || "cover";
+        img.style.objectPosition = photoObj.pos || "50% 25%";
+
+        if (photoObj.rotate90) {
+          img.style.transform = "rotate(90deg)";
+        } else if (photoObj.zoom) {
+          img.style.transformOrigin = photoObj.origin || "50% 25%";
+          img.style.transform = `scale(${photoObj.zoom})`;
+        }
+
+        img.onerror = () => {
+          img.remove();
+          wrap.appendChild(fallback);
+        };
+        wrap.appendChild(img);
+      } else {
+        wrap.appendChild(fallback);
+      }
+      return wrap;
+    }
+
+    /* =========================================================================
+       PAGE 4: PHOTO BOOTH
+       ========================================================================= */
+    function setupPage4() {
+      const shutterBtn = document.getElementById("boothShutterBtn");
+      const flashEl = document.getElementById("boothFlash");
+      const poseEmoji = document.getElementById("boothPoseEmoji");
+      const poseText = document.getElementById("boothPoseText");
+      const counterEl = document.getElementById("boothCounter");
+      const slots = document.querySelectorAll(".strip-slot");
+      const nextWrap = document.getElementById("boothNextWrap");
+
+      const poses = [
+        { emoji: "😚", text: "Pose 1: Big birthday smile!" },
+        { emoji: "✌️", text: "Pose 2: Peace & cute face!" },
+        { emoji: "😘", text: "Pose 3: Blow a kiss!" }
+      ];
+
+      let snaps = 0;
+
+      shutterBtn.addEventListener("click", () => {
+        if (snaps >= 3) return;
+        AudioManager.play("shutter");
+
+        // White flash fade
+        if (typeof gsap !== "undefined") {
+          gsap.fromTo(flashEl, { opacity: 0.95 }, { opacity: 0, duration: 0.45, ease: "power2.out" });
+        }
+
+        const slot = slots[snaps];
+        slot.innerHTML = "";
+        slot.style.borderStyle = "solid";
+        slot.style.background = "#FFE8A3";
+        const boothList = CONFIG.boothPhotos && CONFIG.boothPhotos.length ? CONFIG.boothPhotos : CONFIG.photos;
+        const photoData = boothList[snaps % boothList.length];
+        slot.appendChild(createPhotoNode(photoData, `photo${snaps + 1}.jpg`));
+
+        if (typeof gsap !== "undefined") {
+          gsap.from(slot, { scale: 0.7, opacity: 0, duration: 0.35, ease: "back.out(1.7)" });
+        }
+
+        snaps++;
+        counterEl.textContent = `${snaps} / 3 snaps`;
+
+        if (snaps < 3) {
+          poseEmoji.textContent = poses[snaps].emoji;
+          poseText.textContent = poses[snaps].text;
+        } else {
+          poseEmoji.textContent = "🎞️";
+          poseText.textContent = "Strip printed! Gorgeous!";
+          shutterBtn.disabled = true;
+          shutterBtn.style.opacity = "0.5";
+          popConfetti({ count: 40, spread: 60 });
+          nextWrap.innerHTML = `
+            <button class="btn-scrap" id="boothDoneBtn" type="button" style="font-size:18px; padding:8px 18px;">
+              See Polaroid album →
+            </button>
+          `;
+          document.getElementById("boothDoneBtn").addEventListener("click", () => goToPage(5));
+        }
+      });
+    }
+
+    /* =========================================================================
+       PAGE 5: POLAROID MEMORIES STACK
+       ========================================================================= */
+    function setupPage5() {
+      const deck = document.getElementById("polaroidDeck");
+      const counter = document.getElementById("polaroidCounter");
+      const nextBtn = document.getElementById("polaroidNextBtn");
+      const photos = CONFIG.photos.length ? CONFIG.photos : [{ src: "", caption: "Add photos in PHOTOS[]" }];
+      let currentIdx = 0;
+      let viewedCount = 1;
+
+      function renderDeck() {
+        deck.innerHTML = "";
+        photos.forEach((item, i) => {
+          const offset = (i - currentIdx + photos.length) % photos.length;
+          const card = document.createElement("div");
+          card.className = "polaroid-card";
+          card.style.zIndex = photos.length - offset;
+
+          const angle = offset === 0 ? -1.5 : offset % 2 === 0 ? 3.5 : -4;
+          card.style.transform = `translate(${offset * 3}px, ${offset * 3}px) rotate(${angle}deg)`;
+          card.style.opacity = offset > 3 ? 0 : 1;
+
+          const tape = document.createElement("div");
+          tape.className = `washi ${i % 2 === 0 ? "washi-pink" : "washi-sky"}`;
+          tape.style.cssText = "top:-10px; left:50%; transform:translateX(-50%) rotate(-3deg);";
+          card.appendChild(tape);
+
+          const frame = document.createElement("div");
+          frame.className = "polaroid-photo";
+          frame.appendChild(createPhotoNode(item, `photo${i + 1}.webp`));
+          card.appendChild(frame);
+
+          const cap = document.createElement("div");
+          cap.className = "polaroid-caption";
+          cap.textContent = item.caption || `Memory #${i + 1}`;
+          card.appendChild(cap);
+
+          if (offset === 0) {
+            card.addEventListener("click", cyclePhoto);
+          }
+          deck.appendChild(card);
+        });
+
+        counter.textContent = `${currentIdx + 1} / ${photos.length}`;
+        if (viewedCount >= photos.length) {
+          nextBtn.textContent = "Next page →";
+          nextBtn.classList.add("pink");
+        }
+      }
+
+      function cyclePhoto() {
+        if (viewedCount >= photos.length && nextBtn.dataset.ready === "1") {
+          goToPage(6);
+          return;
+        }
+        AudioManager.play("pop");
+        currentIdx = (currentIdx + 1) % photos.length;
+        viewedCount++;
+        renderDeck();
+        if (viewedCount >= photos.length) {
+          nextBtn.dataset.ready = "1";
+        }
+      }
+
+      nextBtn.addEventListener("click", () => {
+        if (nextBtn.dataset.ready === "1") {
+          goToPage(6);
+        } else {
+          cyclePhoto();
+        }
+      });
+
+      renderDeck();
+    }
+
+    /* =========================================================================
+       PAGE 6: REASONS I ADORE YOU (STICKY NOTES)
+       ========================================================================= */
+    function setupPage6() {
+      const grid = document.getElementById("reasonsGrid");
+      const doneWrap = document.getElementById("reasonsDoneWrap");
+      const colors = ["#FFE8A3", "#FFC9D6", "#9AD0F5", "#FFB88C", "#FFE8A3", "#FFC9D6"];
+      let openedCount = 0;
+
+      CONFIG.reasons.slice(0, 6).forEach((reason, i) => {
+        const note = document.createElement("button");
+        note.type = "button";
+        note.className = "sticky-note";
+        note.style.background = colors[i % colors.length];
+        note.innerHTML = `
+          <span class="mono-label" style="font-size:10px;">REASON #${i + 1}</span>
+          <span style="font-size:22px; margin-top:4px;">💌</span>
+          <span style="font-size:14px; opacity:0.75;">tap to peel</span>
+        `;
+
+        note.addEventListener("click", () => {
+          if (note.classList.contains("is-open")) return;
+          note.classList.add("is-open");
+          AudioManager.play("pop");
+          note.innerHTML = `<span style="font-size:15px; line-height:1.25;">${reason}</span>`;
+          if (typeof gsap !== "undefined") {
+            gsap.from(note, { scale: 0.9, duration: 0.28, ease: "back.out(1.7)" });
+          }
+          openedCount++;
+          if (openedCount >= Math.min(3, CONFIG.reasons.length) && !doneWrap.hasChildNodes()) {
+            doneWrap.innerHTML = `
+              <button class="btn-scrap" id="reasonsNextBtn" type="button" style="font-size:18px; padding:8px 18px;">
+                Read my letter →
+              </button>
+            `;
+            document.getElementById("reasonsNextBtn").addEventListener("click", () => goToPage(7));
+          }
+        });
+
+        grid.appendChild(note);
+      });
+    }
+
+    /* =========================================================================
+       PAGE 7: LOVE LETTER
+       ========================================================================= */
+    function setupPage7() {
+      const unfoldBtn = document.getElementById("unfoldLetterBtn");
+      const cover = document.getElementById("letterCover");
+      const body = document.getElementById("letterBody");
+      const paragraphs = document.getElementById("letterParagraphs");
+      const letterNextBtn = document.getElementById("letterNextBtn");
+
+      CONFIG.letter.forEach((text) => {
+        const p = document.createElement("p");
+        p.style.margin = "0 0 10px";
+        p.textContent = text;
+        paragraphs.appendChild(p);
+      });
+
+      unfoldBtn.addEventListener("click", () => {
+        AudioManager.play("chime");
+        cover.style.display = "none";
+        body.style.display = "flex";
+        if (typeof gsap !== "undefined") {
+          gsap.from(body, { scaleY: 0.4, opacity: 0, duration: 0.55, ease: "back.out(1.3)", transformOrigin: "top center" });
+        }
+      });
+
+      letterNextBtn.addEventListener("click", () => goToPage(8));
+    }
+
+    /* =========================================================================
+       PAGE 8: BIRTHDAY CAKE (BLOW OUT CANDLES)
+       ========================================================================= */
+    function setupPage8() {
+      const blowBtn = document.getElementById("blowCandlesBtn");
+      const prompt = document.getElementById("cakePrompt");
+      const cakeStage = document.querySelector(".cake-stage");
+      const flames = document.querySelectorAll(".candle-flame");
+      let blown = false;
+
+      function spawnSmokePuffs() {
+        const positions = [92, 120, 148];
+        positions.forEach((leftOffset, idx) => {
+          const puff = document.createElement("span");
+          puff.className = "smoke-puff";
+          puff.textContent = "💨";
+          puff.style.left = `calc(50% + ${leftOffset - 120}px)`;
+          puff.style.top = "18px";
+          cakeStage.appendChild(puff);
+          if (typeof gsap !== "undefined") {
+            gsap.to(puff, {
+              y: -36,
+              x: (idx - 1) * 10,
+              opacity: 0,
+              scale: 1.3,
+              duration: 0.9,
+              ease: "power1.out",
+              onComplete: () => puff.remove()
+            });
+          } else {
+            setTimeout(() => puff.remove(), 700);
+          }
+        });
+      }
+
+      function blowOut() {
+        if (blown) {
+          goToPage(9);
+          return;
+        }
+        blown = true;
+        AudioManager.play("chime");
+        popConfetti({ count: 75, spread: 85, origin: { y: 0.45 } });
+
+        flames.forEach((f) => {
+          f.style.animation = "none";
+          f.classList.add("is-out");
+          f.setAttribute("opacity", "0");
+        });
+        spawnSmokePuffs();
+
+        prompt.textContent = "Wish locked in! Happy 25th Birthday 🎉";
+        blowBtn.textContent = "See final page ✨";
+        blowBtn.classList.remove("red");
+      }
+
+      blowBtn.addEventListener("click", blowOut);
+      document.getElementById("cakeSvg").addEventListener("click", blowOut);
+    }
+
+    /* =========================================================================
+       PAGE 9: FINALE & REPLAY
+       ========================================================================= */
+    function setupPage9() {
+      const frame = document.getElementById("phoneFrame");
+      const popup = document.getElementById("finalePopup");
+      const popupEmoji = document.getElementById("finalePopupEmoji");
+      const popupText = document.getElementById("finalePopupText");
+      let popupTimer = null;
+
+      function showFinalePopup(emoji, text) {
+        clearTimeout(popupTimer);
+        popupEmoji.textContent = emoji;
+        popupText.textContent = text;
+        popup.classList.add("is-shown");
+
+        if (typeof gsap !== "undefined") {
+          gsap.killTweensOf(popup);
+          gsap.fromTo(
+            popup,
+            { opacity: 0, scale: 0.72 },
+            { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.7)" }
+          );
+        } else {
+          popup.style.opacity = "1";
+        }
+
+        popupTimer = setTimeout(() => {
+          popup.classList.remove("is-shown");
+          if (typeof gsap !== "undefined") {
+            gsap.to(popup, { opacity: 0, scale: 0.85, duration: 0.25 });
+          } else {
+            popup.style.opacity = "0";
+          }
+        }, 2500);
+      }
+
+      popup.addEventListener("click", () => {
+        clearTimeout(popupTimer);
+        popup.classList.remove("is-shown");
+        if (typeof gsap !== "undefined") {
+          gsap.to(popup, { opacity: 0, scale: 0.85, duration: 0.2 });
+        } else {
+          popup.style.opacity = "0";
+        }
+      });
+
+      function burstScreenEmojis(emojiChar, count, sizeRange) {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("span");
+          el.className = "screen-emoji";
+          el.textContent = emojiChar;
+          const size = sizeRange[0] + Math.random() * (sizeRange[1] - sizeRange[0]);
+          const startX = 6 + Math.random() * 88;
+          const startY = 12 + Math.random() * 78;
+          el.style.fontSize = `${Math.round(size)}px`;
+          el.style.left = `${startX}%`;
+          el.style.top = `${startY}%`;
+          frame.appendChild(el);
+
+          if (typeof gsap !== "undefined") {
+            gsap.fromTo(
+              el,
+              { scale: 0, opacity: 0, y: 12 },
+              {
+                scale: 1,
+                opacity: 1,
+                y: -30 - Math.random() * 65,
+                x: (Math.random() - 0.5) * 44,
+                rotation: (Math.random() - 0.5) * 32,
+                duration: 0.45,
+                delay: i * 0.03,
+                ease: "back.out(1.7)",
+                onComplete: () => {
+                  gsap.to(el, {
+                    y: "-=45",
+                    opacity: 0,
+                    duration: 0.8 + Math.random() * 0.4,
+                    ease: "power1.in",
+                    onComplete: () => el.remove()
+                  });
+                }
+              }
+            );
+          } else {
+            setTimeout(() => el.remove(), 1400);
+          }
+        }
+      }
+
+      document.getElementById("thankYouBtn").addEventListener("click", () => {
+        AudioManager.play("chime");
+        popConfetti({ count: 70, spread: 85, origin: { y: 0.6 } });
+        burstScreenEmojis("❤️", 28, [14, 22]);
+        showFinalePopup("❤️", `You're so welcome, ${CONFIG.herName}! Love you always — ${CONFIG.myName}`);
+      });
+
+      document.getElementById("hugConfettiBtn").addEventListener("click", () => {
+        AudioManager.play("pop");
+        popConfetti({ count: 65, spread: 90, origin: { y: 0.6 } });
+        burstScreenEmojis("🤗", 32, [22, 34]);
+        showFinalePopup("🤗", `Big warm birthday hug sent all around you, ${CONFIG.herName}!`);
+      });
+
+      document.getElementById("toPage10Btn").addEventListener("click", () => {
+        goToPage(10);
+      });
+    }
+
+    /* =========================================================================
+       PAGE 10: CHIBI INTERACTION & VIDEO FINALE
+       ========================================================================= */
+    function setupPage10() {
+      const chibiBtn = document.getElementById("chibiStageBtn");
+      const chibiPicBox = document.getElementById("chibiPicBox");
+      const chibiSpeech = document.getElementById("chibiSpeech");
+      const chibiTapCount = document.getElementById("chibiTapCount");
+      const video = document.getElementById("finaleVideo");
+
+      const lines = [
+        "You + Me = Forever ✨",
+        "Happy 25th Birthday, Shilu! 🎂💕",
+        "Look how cute we look together 🥰",
+        "Now hit play on our video below 🎬"
+      ];
+      let taps = 0;
+
+      chibiBtn.addEventListener("click", () => {
+        taps++;
+        AudioManager.play("pop");
+        chibiSpeech.textContent = lines[(taps - 1) % lines.length];
+        chibiTapCount.textContent = `${taps} love tap${taps === 1 ? "" : "s"} 💖`;
+        popConfetti({ count: 28, spread: 55, origin: { y: 0.35 } });
+
+        if (typeof gsap !== "undefined") {
+          gsap.fromTo(
+            chibiPicBox,
+            { scale: 0.88, rotation: -6 },
+            { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2)" }
+          );
+        }
+      });
+
+      const videoNote = document.getElementById("videoStatusNote");
+
+      video.addEventListener("error", () => {
+        if (videoNote) {
+          videoNote.textContent = "Could not load video — please open via a local server or modern browser.";
+        }
+      });
+      video.addEventListener("ended", () => {
+        popConfetti({ count: 80, spread: 90, origin: { y: 0.65 } });
+      });
+
+      document.getElementById("replayBtn").addEventListener("click", () => {
+        window.location.reload();
+      });
+    }
+
+    /* =========================================================================
+       BOOTSTRAP
+       ========================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      AudioManager.init();
+      bindConfigData();
+      updateChrome();
+      scheduleFallbackNext();
+
+      setupPage1();
+      setupPage4();
+      setupPage5();
+      setupPage6();
+      setupPage7();
+      setupPage8();
+      setupPage9();
+      setupPage10();
+    });
+  </script>
+</body>
+</html>
